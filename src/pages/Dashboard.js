@@ -20,6 +20,7 @@ function Dashboard() {
   const [showModal, setShowModal] = useState(false);
   const [toast, setToast] = useState("");
   const [revealed, setRevealed] = useState({});
+  const [values, setValues] = useState({});
   const [view, setView] = useState("secrets");
   const [logs, setLogs] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
@@ -103,14 +104,23 @@ function Dashboard() {
     }
   };
 
-  const handleCopy = async (value) => {
-    try {
-      await navigator.clipboard.writeText(value);
-      setToast("Copied to clipboard");
-    } catch {
-      setToast("Could not copy — copy manually");
-    }
-  };
+  const fetchValue = async (secret) => {
+  if (isGuest) return secret.value;
+  const response = await api.revealSecret(token, secret.id);
+  if (!response.ok) throw new Error(await api.parseError(response));
+  const data = await response.json();
+  return data.value;
+};
+
+const handleCopy = async (secret) => {
+  try {
+    const value = values[secret.id] ?? (await fetchValue(secret));
+    await navigator.clipboard.writeText(value);
+    setToast("Copied to clipboard");
+  } catch {
+    setToast("Could not copy — copy manually");
+  }
+};
 
   const handleShare = async (id) => {
     if (isGuest) {
@@ -147,9 +157,24 @@ function Dashboard() {
     }
   };
 
-  const toggleReveal = (id) => {
-    setRevealed((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
+  const toggleReveal = async (secret) => {
+  if (revealed[secret.id]) {
+    setRevealed((prev) => ({ ...prev, [secret.id]: false }));
+    setValues((prev) => {
+      const next = { ...prev };
+      delete next[secret.id];
+      return next;
+    });
+    return;
+  }
+  try {
+    const value = await fetchValue(secret);
+    setValues((prev) => ({ ...prev, [secret.id]: value }));
+    setRevealed((prev) => ({ ...prev, [secret.id]: true }));
+  } catch (err) {
+    setToast(err.message || "Could not reveal secret");
+  }
+};
 
   const handleLogout = () => {
     localStorage.removeItem("token");
@@ -274,15 +299,15 @@ function Dashboard() {
                         </div>
                         <div style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "6px" }}>
                           <span className="secret-value-pill mono">
-                            {revealed[secret.id] ? secret.value : "••••••••••••"}
+                            {revealed[secret.id] ? values[secret.id] : "••••••••••••"}
                           </span>
-                          <button className="btn-ghost" onClick={() => toggleReveal(secret.id)}>
+                          <button className="btn-ghost" onClick={() => toggleReveal(secret)}>
                             {revealed[secret.id] ? "Hide" : "Reveal"}
                           </button>
                         </div>
                       </div>
                       <div className="secret-actions">
-                        <button className="btn-ghost" onClick={() => handleCopy(secret.value)}>Copy</button>
+                        <button className="btn-ghost" onClick={() => handleCopy(secret)}>Copy</button>
                         <button className="btn-ghost" onClick={() => handleShare(secret.id)}>Share</button>
                         <button className="btn-ghost" onClick={() => handleViewLogs(secret.id)}>Logs</button>
                         <button className="btn-danger" onClick={() => handleDelete(secret.id)}>Delete</button>

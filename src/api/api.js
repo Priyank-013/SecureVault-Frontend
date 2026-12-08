@@ -12,7 +12,7 @@ async function parseError(response) {
 function handleRateLimit(response) {
   if (response.status === 429) {
     const retryAfter = response.headers.get("Retry-After") || 60;
-    throw new Error(`⏳ Too many requests! Please wait ${retryAfter} seconds.`);
+    throw new Error(` Too many requests! Please wait ${retryAfter} seconds.`);
   }
   return response;
 }
@@ -38,10 +38,35 @@ login: (email, password) =>
     return res;
   }),
 
+  verifyOtp: (email, otp) =>
+  fetch(`${API_BASE}/auth/verify-otp`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, otp }),
+  }).then(async (res) => {
+    if (!res.ok) {
+      if (res.status === 429) handleRateLimit(res);
+      const errorText = await parseError(res);
+      throw new Error(errorText);
+    }
+    return res;
+  }),
+    resendOtp: (email) =>
+    fetch(`${API_BASE}/auth/resend-otp`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email }),
+    }).then(handleRateLimit),
+
   getSecrets: (token) =>
     fetch(`${API_BASE}/secrets`, {
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
     }).then(handleRateLimit),
+   
+  revealSecret: (token, id) =>
+  fetch(`${API_BASE}/secrets/${id}/reveal`, {
+    headers: { Authorization: `Bearer ${token}` },
+  }).then(handleRateLimit), 
 
   addSecret: (token, name, value) =>
     fetch(`${API_BASE}/secrets`, {
@@ -72,3 +97,4 @@ login: (email, password) =>
 
   parseError,
 };
+
