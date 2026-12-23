@@ -1,5 +1,5 @@
 const API_BASE = process.env.NODE_ENV === "production"
-  ? "p01--securevault-backend--yzf99h8s6drc.code.run"
+  ? "https://p01--securevault-backend--yzf99h8s6drc.code.run"
   : "http://localhost:8080";
 
 async function parseError(response) {
