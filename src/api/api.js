@@ -1,5 +1,5 @@
 const API_BASE = process.env.NODE_ENV === "production"
-  ? "https://YOUR-NORTHFLANK-BACKEND-URL"
+  ? "https://secure-api-vault.netlify.app/"
   : "http://localhost:8080";
 
 async function parseError(response) {
