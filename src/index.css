@@ -26,7 +26,6 @@ input {
   font-family: "JetBrains Mono", monospace;
 }
 
-/* ---------- animations ---------- */
 
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(8px); }
@@ -1059,7 +1058,6 @@ input {
 .text-accent { color: var(--accent); }
 .text-danger { color: var(--danger); }
 
-/* ---------- variables ---------- */
 
 :root {
   --bg-primary: #0D1117;
@@ -1109,7 +1107,6 @@ input {
   --success-soft: rgba(26, 127, 55, 0.1);
 }
 
-/* ---------- responsive ---------- */
 
 @media (max-width: 640px) {
   .landing-title {
@@ -1211,5 +1208,158 @@ input {
   box-shadow: 0 20px 50px -25px rgba(0, 0, 0, 0.15);
 }
 
+
+.flip-container {
+  perspective: 1200px;
+  width: 100%;
+  max-width: 380px;
+  min-height: 560px;
+  position: relative;
+}
+
+.flip-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 560px;
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.flip-card.flipped {
+  transform: rotateY(-180deg);
+}
+
+.flip-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.flip-back {
+  transform: rotateY(180deg);
+}
+
+
+
+.otp-input-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 320px;
+  margin: 22px auto 10px auto;
+  height: 52px;
+}
+
+
+.otp-real-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;           
+  z-index: 10;          
+  cursor: text;
+  font-size: 16px;      
+}
+
+
+.otp-visual-boxes {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  height: 100%;
+  pointer-events: none; 
+}
+
+.otp-segment {
+  width: 42px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+.otp-segment-filled {
+  border-color: var(--border-color);
+}
+
+.otp-segment-active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+.otp-shake {
+  animation: shake 0.4s ease;
+}
+
+.otp-subtext {
+  font-size: 13px;
+  color: var(--text-dim);
+  text-align: center;
+  line-height: 1.6;
+  margin: 0 0 8px 0;
+}
+
+.otp-email {
+  color: var(--accent);
+  font-size: 12.5px;
+}
+
+.otp-timer {
+  font-size: 12px;
+  text-align: center;
+  color: var(--text-dim);
+  margin: 6px 0 18px 0;
+  font-family: "JetBrains Mono", monospace;
+  letter-spacing: 0.3px;
+}
+
+.otp-timer-expired {
+  color: var(--danger);
+}
+
+.login-link-accent:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+  .flip-container {
+    perspective: 800px;
+    min-height: 520px;
+  }
+  .flip-card {
+    min-height: 520px;
+  }
+  .otp-segment {
+    width: 36px;
+    height: 46px;
+    font-size: 20px;
+  }
+  .otp-input-wrap {
+    gap: 8px;
+  }
+}
 
 

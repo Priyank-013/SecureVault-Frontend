@@ -13,7 +13,7 @@ const CAPTIONS = [
   "Nothing touches plaintext.",
   "Every access is logged with IP and time.",
 ];
-
+//typing animation below the card
 function TypingCaption() {
   const [textIndex, setTextIndex] = useState(0);
   const [charIndex, setCharIndex] = useState(0);
@@ -49,6 +49,7 @@ function Home() {
   const navigate = useNavigate();
   const [step, setStep] = useState(0);
 
+  //timer that changes the pages of card at home
   useEffect(() => {
     const id = setInterval(() => {
       setStep((s) => (s + 1) % DEMO_STATES.length);

@@ -1,4 +1,6 @@
-const API_BASE = "http://localhost:8080";
+const API_BASE = process.env.NODE_ENV === "production"
+  ? "https://YOUR-NORTHFLANK-BACKEND-URL"
+  : "http://localhost:8080";
 
 async function parseError(response) {
   try {
